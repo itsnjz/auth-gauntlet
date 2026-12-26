@@ -46,7 +46,12 @@ export default defineConfig({
   baseURL,
   server: {
     command: 'pnpm --dir examples/nextjs-better-auth start',
-    env: { BETTER_AUTH_SECRET: randomBytes(32).toString('hex'), ADMIN_PASSWORD: adminPassword },
+    env: {
+      BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
+      ADMIN_PASSWORD: adminPassword,
+      // Only for this run: lets each test client pass for another visitor.
+      CLIENT_IP_HEADER: 'x-demo-ip',
+    },
   },
   session: { kind: 'cookie', name: 'better-auth.session_token' },
   passwordPolicy: { min: 10, max: 128 },

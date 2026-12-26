@@ -32,8 +32,9 @@ export const auth = betterAuth({
   },
   plugins: [twoFactor()],
   advanced: {
-    // Only this example's test header. In production, name the header your proxy sets.
-    ipAddress: { ipAddressHeaders: ['x-demo-ip'] },
+    // The rate limiter believes this header, so it must be one your proxy always overwrites.
+    // A header that visitors can set themselves lets them get around the limit.
+    ipAddress: { ipAddressHeaders: [process.env.CLIENT_IP_HEADER ?? 'x-forwarded-for'] },
   },
 });
 
