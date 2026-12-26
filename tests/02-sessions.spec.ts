@@ -62,8 +62,8 @@ authCase('SESS-04', async (kit) => {
 
 authCase('SESS-05', async (kit) => {
   const value = await workingToken(kit);
-  // Skip the final character: the last base64 digit can hold unused bits, so a changed one may
-  // decode to the same bytes.
+  // Stay away from the last base64 digit. It can hold unused bits, so a changed one may decode to the
+  // same bytes. Up to two "=" can follow it, and a cookie may spell each of them as "%3D".
   const flipAt = (index: number) =>
     value.slice(0, index) + (value[index] === 'A' ? 'B' : 'A') + value.slice(index + 1);
   await expectTokensRefused(kit, [
@@ -71,7 +71,7 @@ authCase('SESS-05', async (kit) => {
     value.slice(0, Math.floor(value.length / 2)),
     flipAt(2),
     flipAt(Math.floor(value.length / 2)),
-    flipAt(value.length - 4),
+    flipAt(value.length - 8),
   ]);
 });
 

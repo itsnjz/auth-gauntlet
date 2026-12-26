@@ -17,7 +17,7 @@
   "src/payloads.ts": "0c8d765def5f476073345271cac8deca275a95b2c7a2b075ac47b0392e8809cd",
   "src/reporter.ts": "b3b79458339a3f1cf997261fd64e1ea3fdee23908572344c849154607fd2ca31",
   "tests/01-login.spec.ts": "042f085cd1311e40ed26b4099ac9b272ec2dffd97382e0a92474c5a5b9b7f9ab",
-  "tests/02-sessions.spec.ts": "2fd3279aa3ec57d7404e1e18f1e518f937f39e4785e591dd4c66cabe6ac97960",
+  "tests/02-sessions.spec.ts": "04b271122d573d734b0d6a1591072f364fb420ed90ade844063a557e922b82da",
   "tests/03-access.spec.ts": "4b9cd860fd448ef3f1f4c5d43de09c5c160d05e17705a1ba8b429c181673fbe1",
   "tests/04-registration-and-reset.spec.ts": "c10a23c6168cfc4888df0d64792759b1fc7cce2048c2a67c2c012882646f0abc",
   "tests/05-mfa-and-oauth.spec.ts": "873df1fe6522ad5fbcf301166965d1bc64ae28f562ea164edeebae4b598d4052",
