@@ -20,6 +20,9 @@ export const bug = (name: BugName): boolean => chosen === name;
 const day = 86_400_000;
 const limits = { minPassword: 10, maxPassword: 128, perAccount: 5, perIp: 20, mfa: 5 };
 const mfaPeriod = 3;
+/** Requests to guarded routes each IP may make without a session. Off unless DEMO_VISITOR_LIMIT is set. */
+const visitorLimit = Number(process.env['DEMO_VISITOR_LIMIT'] ?? Infinity);
+const visits = new Map<string, number>();
 const commonPasswords = new Set(
   'password123 1234567890 qwertyuiop password1234 123456789012 qwertyuiop123 passwordpassword'.split(
     ' ',
@@ -771,6 +774,11 @@ if (bug('env-served')) {
 function assertAllowed(context: Context, access: Access) {
   const { request, user, session } = context;
   if (access === 'public') return;
+  if (!user) {
+    const count = (visits.get(context.ip) ?? 0) + 1;
+    visits.set(context.ip, count);
+    if (count > visitorLimit) throw new HttpError(429, 'Too many requests. Slow down.');
+  }
 
   const flags = [context.cookies.get('isLoggedIn'), context.cookies.get('loggedIn')];
   const rawPath = (request.url ?? '').split('?')[0];

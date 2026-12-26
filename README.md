@@ -264,9 +264,9 @@ does not replace a security review.
   HTTPS proxy, it passed on a correct setup and failed without the redirect and without HSTS.
 - **The `Secure` cookie flag is checked only over HTTPS.** SESS-06 passes on an HTTP address without
   looking at that flag. Run the suite against an HTTPS test deployment as well.
-- **A general rate limit can hide a leak.** The access cases without a session (ACC-01 to ACC-06) do not
-  use `clientHeaders`. If your app limits every request and not only logins, a blocked request looks
-  like a refused one. Raise that limit for the test run.
+- **Some rate limits still look like a refusal.** A case fails when the app answers 429 or 503 to a page
+  request, a login, a registration, or an access attempt. In the password reset, email verification and
+  MFA cases, a limited form submission can still pass as a refusal. So can a limiter that answers 403.
 - **Some cases can pass without the full check.** WEB-08 (a script in the user name) passes when the new
   account cannot sign in, since an app may refuse that name. FORM-10 (passwords in URLs) skips its
   second half when the form needs JavaScript.

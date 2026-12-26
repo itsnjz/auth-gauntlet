@@ -24,9 +24,10 @@ const setup = async (kit: Kit) => {
     client: Client,
     submit: 'submitCode' | 'submitBackupCode',
     code: string,
+    { mayThrottle = false } = {},
   ) => {
     const result = await mfa[submit](client, code);
-    return kit.identity(await kit.asSession(client, await toReply(result)));
+    return kit.identity(await kit.asSession(client, await toReply(result)), { mayThrottle });
   };
   return { mfa, authenticator, user, secret, backupCodes, halfway, finish };
 };
@@ -77,11 +78,12 @@ authCase('MFA-06', async (kit) => {
   // An attacker can log in again to get a fresh code prompt, so the limit must survive that.
   for (let guess = 0; guess < mfa.maxAttempts; guess++) {
     const { client } = await kit.attempt(user, { mayThrottle: true });
-    await finish(client, 'submitCode', authenticator.wrongCode(secret));
+    await finish(client, 'submitCode', authenticator.wrongCode(secret), { mayThrottle: true });
   }
   const { client } = await kit.attempt(user, { mayThrottle: true });
   const code = await authenticator.code(secret);
-  expect(await finish(client, 'submitCode', code), 'guessing was never blocked').toBeUndefined();
+  const identity = await finish(client, 'submitCode', code, { mayThrottle: true });
+  expect(identity, 'guessing was never blocked').toBeUndefined();
 });
 
 authCase('MFA-07', async (kit) => {

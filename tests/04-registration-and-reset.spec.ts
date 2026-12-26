@@ -9,10 +9,7 @@ import { evilHost } from '../src/payloads.ts';
 async function register(kit: Kit, user: User): Promise<Reply> {
   const { submit, activate } = kit.feature('registration');
   const client = await kit.client();
-  const reply = await toReply(await submit(client, user, {}));
-  if (reply.status === 429) {
-    throw new Error('The app rate-limited the suite. Set `clientHeaders` in your config.');
-  }
+  const reply = await kit.answered(submit(client, user, {}), 'a registration');
   await activate?.(client, user).catch(() => undefined);
   return reply;
 }

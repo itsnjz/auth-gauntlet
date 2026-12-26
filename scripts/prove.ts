@@ -14,6 +14,13 @@ import type { GauntletReport } from '../src/reporter.ts';
 /** The demo app runs over plain HTTP, so no bug in it can trip this case. */
 const unproven: readonly CaseId[] = ['WEB-04'];
 
+/** Each expects a refusal of a request with no session, so a rate limit must not count as one. */
+const needsAnAnswer: readonly CaseId[] = [
+  ...(['ACC-01', 'ACC-02', 'ACC-03', 'ACC-05', 'ACC-06', 'ACC-17', 'ACC-18'] as const),
+  ...(['SESS-01', 'SESS-02', 'SESS-05', 'SESS-07', 'SESS-09', 'SESS-12'] as const),
+  ...(['JWT-01', 'JWT-02', 'RESET-06'] as const),
+];
+
 const parallel = 6;
 const firstPort = 4200;
 
@@ -72,12 +79,15 @@ async function judge(bug: BugName, port: number): Promise<Verdict[]> {
   }
 }
 
-/** Cases that pass on a server with no auth at all. Any case in this list proves nothing. */
-async function fooledByBlankServer(status: string, port: number): Promise<CaseId[]> {
+/** The cases that pass on a server where none of them should. A case in this list proves nothing. */
+async function fooledBy(
+  extra: Record<string, string>,
+  ids: string,
+  port: number,
+): Promise<CaseId[]> {
   const directory = mkdtempSync(join(tmpdir(), 'gauntlet-'));
   try {
-    const extra = { DEMO_SERVER: 'demo/blank-server.ts', BLANK_STATUS: status };
-    await runCases('.*', port, directory, extra);
+    await runCases(ids, port, directory, extra);
     const report: GauntletReport = JSON.parse(readFileSync(join(directory, 'report.json'), 'utf8'));
     return caseIds.filter((id) => report[id].kind === 'passed');
   } finally {
@@ -107,12 +117,26 @@ await Promise.all(
 
 const fooled: string[] = [];
 if (everyBug) {
-  const statuses = ['200', '404'];
-  const results = await Promise.all(statuses.map((s, i) => fooledByBlankServer(s, firstPort + i)));
-  statuses.forEach((status, index) => {
+  const blank = (status: string) => ({
+    DEMO_SERVER: 'demo/blank-server.ts',
+    BLANK_STATUS: status,
+  });
+  const servers = [
+    { name: 'Blank server answering 200', extra: blank('200'), ids: '.*' },
+    { name: 'Blank server answering 404', extra: blank('404'), ids: '.*' },
+    {
+      name: 'Demo app that rate-limits every visitor',
+      extra: { DEMO_VISITOR_LIMIT: '0' },
+      ids: needsAnAnswer.join('|'),
+    },
+  ];
+  const results = await Promise.all(
+    servers.map(({ extra, ids }, index) => fooledBy(extra, ids, firstPort + index)),
+  );
+  servers.forEach(({ name }, index) => {
     const ids = results[index] ?? [];
     fooled.push(...ids);
-    console.log(`Blank server answering ${status}: ${ids.length} hollow passes ${ids.join(', ')}`);
+    console.log(`${name}: ${ids.length} hollow passes ${ids.join(', ')}`);
   });
 }
 
@@ -145,7 +169,9 @@ if (everyBug) {
       `**${summary}**`,
       '',
       `The suite also runs against two servers with no auth at all, one that answers 200 to everything`,
-      `and one that answers 404. No case should pass there. **Cases that passed: ${fooled.length}.**`,
+      `and one that answers 404. No case should pass there. The ${needsAnAnswer.length} cases that expect a request without`,
+      'a session to be refused also run against a demo app that answers 429 to every such request. A rate',
+      `limit is not a refusal, so none should pass there either. **Cases that passed: ${fooled.length}.**`,
       '',
       `Not proven here: ${unproven.join(', ')}. The demo app runs over plain HTTP, so no planted bug can trip it.`,
       '',

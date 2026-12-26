@@ -89,9 +89,10 @@ visitor. `clientHeaders` gives each test client a made-up IP address:
 clientHeaders: (ip) => ({ 'x-forwarded-for': ip }),
 ```
 
-The access cases that act as a visitor with no session, ACC-01 to ACC-06, do not send this header. If
-your app limits every request and not only logins, raise that limit for the test run. Otherwise a
-blocked request looks like a refused one, and the case passes.
+If your app limits every request and not only logins, raise that limit for the test run. Some cases send
+dozens of requests as one user. When the app answers 429 or 503, the case fails and says that it proved
+nothing, because a blocked request never reached the access check. A limiter that answers 403 looks like
+a real refusal, and the suite cannot tell the difference.
 
 An app that believes this header from anyone has no working rate limit. Read the client IP from a header
 that your production proxy always overwrites, and choose that header through configuration. The Next.js

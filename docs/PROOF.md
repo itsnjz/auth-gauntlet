@@ -9,7 +9,9 @@ catches every form of the same mistake.
 **115 bugs planted, 0 misses. 115 of 116 cases were seen to fail.**
 
 The suite also runs against two servers with no auth at all, one that answers 200 to everything
-and one that answers 404. No case should pass there. **Cases that passed: 0.**
+and one that answers 404. No case should pass there. The 16 cases that expect a request without
+a session to be refused also run against a demo app that answers 429 to every such request. A rate
+limit is not a refusal, so none should pass there either. **Cases that passed: 0.**
 
 Not proven here: WEB-04. The demo app runs over plain HTTP, so no planted bug can trip it.
 

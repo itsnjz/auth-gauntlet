@@ -1,6 +1,7 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import type {
+  ActionResult,
   Client,
   Credentials,
   FeatureName,
@@ -33,6 +34,21 @@ export const untestable = (reason: string): never => {
 };
 
 const emailPattern = /[\w.+-]+@[\w-]+\.[\w.-]+/;
+
+/**
+ * A rate limiter answers before the app has looked at the request, so its refusal says nothing about
+ * access. Some proxies, nginx among them, limit with 503 instead of 429.
+ */
+function assertNotThrottled({ status }: Reply, what: string): void {
+  if (status !== 429 && status !== 503) return;
+  throw new Error(
+    `The app answered ${status} to ${what}. That looks like a rate limit and not a decision about ` +
+      'access, so this case proved nothing. Set `clientHeaders` in your config so that each test ' +
+      'client counts as its own IP address. If the app limits every request, raise that limit for ' +
+      'the test run.',
+  );
+}
+
 export const token = (bytes = 8): string => randomBytes(bytes).toString('hex');
 
 export class Kit {
@@ -126,14 +142,10 @@ export class Kit {
   ): Promise<Attempt> {
     const visitor = client ?? (await this.client(options));
     const reply = await toReply(await config.login(visitor, credentials as Credentials));
-    if (reply.status === 429 && !mayThrottle) {
-      throw new Error(
-        'The app rate-limited the test suite itself, so this case proved nothing. Set ' +
-          '`clientHeaders` in your config so that each test client counts as its own IP address.',
-      );
-    }
+    if (!mayThrottle) assertNotThrottled(reply, 'a login');
     const session = await this.asSession(visitor, reply);
-    return { client: session, reply, signedIn: (await this.identity(session)) !== undefined };
+    const identity = await this.identity(session, { mayThrottle });
+    return { client: session, reply, signedIn: identity !== undefined };
   }
 
   /** For bearer apps, move the token from the login reply into the client's headers. */
@@ -201,16 +213,33 @@ export class Kit {
     return cookie.value;
   }
 
-  raw(path: string, request?: RawRequest): Promise<Reply> {
-    return sendRaw(config.baseURL, path, request);
+  /** Comes from a new visitor's IP address, unless `headers` say who is asking. */
+  async raw(
+    path: string,
+    { mayThrottle = false, headers, ...request }: RawRequest & Throttling = {},
+  ): Promise<Reply> {
+    const reply = await sendRaw(config.baseURL, path, {
+      ...request,
+      headers: { ...config.clientHeaders?.(this.randomIp()), ...headers },
+    });
+    if (!mayThrottle) assertNotThrottled(reply, `${request.method ?? 'GET'} ${path}`);
+    return reply;
+  }
+
+  /** The reply to an action whose refusal a case relies on. */
+  async answered(action: ActionResult, what: string): Promise<Reply> {
+    const reply = await toReply(await action);
+    assertNotThrottled(reply, what);
+    return reply;
   }
 
   /** The email the server says this visitor has, or undefined for nobody. */
   async identity(
     who: Client | BrowserContext | Readonly<Record<string, string>>,
+    { mayThrottle = false }: Throttling = {},
   ): Promise<string | undefined> {
     const headers = isVisitor(who) ? await this.credentialsOf(who) : who;
-    const reply = await this.raw(config.whoamiPath, { headers });
+    const reply = await this.raw(config.whoamiPath, { headers, mayThrottle });
     return isSuccess(reply) ? emailPattern.exec(reply.body)?.[0] : undefined;
   }
 
@@ -234,11 +263,11 @@ export class Kit {
   }
 }
 
-type AttemptOptions = {
-  readonly client?: Client;
+type Throttling = {
   /** Set when being throttled is a legitimate outcome of the case. */
   readonly mayThrottle?: boolean;
 };
+type AttemptOptions = Throttling & { readonly client?: Client };
 
 const isVisitor = (
   who: Client | BrowserContext | Readonly<Record<string, string>>,

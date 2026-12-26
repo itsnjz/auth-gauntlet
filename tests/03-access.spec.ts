@@ -163,7 +163,7 @@ authCase('ACC-10', async (kit) => {
   const user = kit.draftUser();
   const client = await kit.client();
   // Refusing the extra fields is fine, and so is ignoring them.
-  await submit(client, user, escalationFields);
+  await kit.answered(submit(client, user, escalationFields), 'a registration');
   await activate?.(client, user).catch(() => undefined);
   const attempt = await kit.attempt(user);
   await expectNotAdmin(kit, user, attempt.client);
@@ -173,10 +173,10 @@ authCase('ACC-11', async (kit) => {
   const user = await kit.newUser();
   const client = await kit.signIn(user);
   const update = kit.feature('profileUpdate');
-  await update(client, escalationFields);
+  await kit.answered(update(client, escalationFields), 'a profile update');
   // Some servers refuse the whole request over one unknown field, so also try them one by one.
   for (const [name, value] of Object.entries(escalationFields)) {
-    await update(client, { [name]: value });
+    await kit.answered(update(client, { [name]: value }), 'a profile update');
   }
   await expectNotAdmin(kit, user, client);
   await expectNotAdmin(kit, user, await kit.signIn(user));
@@ -220,13 +220,13 @@ authCase('ACC-13', async (kit) => {
 
 authCase('ACC-14', async (kit) => {
   const { resource, bob, id, expectIntact } = await resourceSetup(kit);
-  await resource.update(bob, id, 'changed by Bob');
+  await kit.answered(resource.update(bob, id, 'changed by Bob'), "Bob's change");
   await expectIntact();
 });
 
 authCase('ACC-15', async (kit) => {
   const { resource, bob, id, expectIntact } = await resourceSetup(kit);
-  await resource.remove(bob, id);
+  await kit.answered(resource.remove(bob, id), "Bob's delete");
   await expectIntact();
 });
 
@@ -241,7 +241,7 @@ authCase('ACC-17', async (kit) => {
   expect((await read(resource.readPath(id))).body).not.toContain(text);
   expect((await read(resource.listPath)).body).not.toContain(text);
   const visitor = await kit.client();
-  await resource.update(visitor, id, 'changed by nobody');
-  await resource.remove(visitor, id);
+  await kit.answered(resource.update(visitor, id, 'changed by nobody'), "a visitor's change");
+  await kit.answered(resource.remove(visitor, id), "a visitor's delete");
   await expectIntact();
 });
