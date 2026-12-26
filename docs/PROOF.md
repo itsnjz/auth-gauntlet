@@ -3,12 +3,15 @@
 Written by `pnpm prove`. It starts the demo app once for each bug below and runs the cases
 that should notice. A case counts only when it fails on an assertion.
 
+This shows that a case can fail, for these bugs in this demo app. It does not show that the case
+catches every form of the same mistake.
+
 **115 bugs planted, 0 misses. 115 of 116 cases were seen to fail.**
 
 The suite also runs against two servers with no auth at all, one that answers 200 to everything
-and one that answers 404. **0 cases passed there that should not have.**
+and one that answers 404. No case should pass there. **Cases that passed: 0.**
 
-Not proven here: WEB-04. It needs a real HTTPS deployment.
+Not proven here: WEB-04. The demo app runs over plain HTTP, so no planted bug can trip it.
 
 | Bug | What it does | Cases |
 | --- | --- | --- |

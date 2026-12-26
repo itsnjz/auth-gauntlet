@@ -11,7 +11,7 @@ import { bugs, isBugName, type BugName } from '../demo/bugs.ts';
 import { caseIds, type CaseId } from '../src/catalog.ts';
 import type { GauntletReport } from '../src/reporter.ts';
 
-/** Needs a real HTTPS deployment, so no bug in the demo app can trip it. */
+/** The demo app runs over plain HTTP, so no bug in it can trip this case. */
 const unproven: readonly CaseId[] = ['WEB-04'];
 
 const parallel = 6;
@@ -139,12 +139,15 @@ if (everyBug) {
       'Written by `pnpm prove`. It starts the demo app once for each bug below and runs the cases',
       'that should notice. A case counts only when it fails on an assertion.',
       '',
+      'This shows that a case can fail, for these bugs in this demo app. It does not show that the case',
+      'catches every form of the same mistake.',
+      '',
       `**${summary}**`,
       '',
       `The suite also runs against two servers with no auth at all, one that answers 200 to everything`,
-      `and one that answers 404. **${fooled.length} cases passed there that should not have.**`,
+      `and one that answers 404. No case should pass there. **Cases that passed: ${fooled.length}.**`,
       '',
-      `Not proven here: ${unproven.join(', ')}. It needs a real HTTPS deployment.`,
+      `Not proven here: ${unproven.join(', ')}. The demo app runs over plain HTTP, so no planted bug can trip it.`,
       '',
       '| Bug | What it does | Cases |',
       '| --- | --- | --- |',
