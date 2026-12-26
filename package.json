@@ -1,16 +1,15 @@
 {
   "name": "auth-gauntlet",
   "version": "0.1.0",
-  "description": "One auth test suite for any web app. Nothing gets skipped silently, and every test has been seen to fail.",
+  "description": "Framework-agnostic authentication tests for web apps. 116 checks, 115 of them proven against planted bugs, and no silently skipped tests.",
   "keywords": [
     "authentication",
     "authorization",
-    "security",
-    "testing",
-    "playwright",
-    "test-suite",
-    "owasp",
-    "ai-agents"
+    "security-testing",
+    "automated-testing",
+    "application-security",
+    "end-to-end-testing",
+    "playwright"
   ],
   "homepage": "https://github.com/itsnjz/auth-gauntlet",
   "repository": {

@@ -31,9 +31,14 @@ pnpm demo
 
 Run `pnpm lock` before `pnpm demo`. The runner refuses to start when the tests differ from the lock.
 
+To run one case while you work on it, use `GAUNTLET_PARTIAL=1 pnpm demo --grep ACC-18`.
+
+The README and the repository description state how many cases and planted bugs there are. Update those
+numbers when they change.
+
 ## What makes a good case
 
-- It works on any app through the config. It does not assume a framework.
+- It reaches the app only through the config, HTTP and web pages. It does not assume a framework.
 - It cannot pass by accident. Show that the allowed action works before you check that the forbidden
   one does not. `pnpm prove` also runs everything against a server with no auth to find hollow passes.
 - Its failure message says what the attacker got.

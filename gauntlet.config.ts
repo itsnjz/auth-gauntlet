@@ -24,11 +24,13 @@ export default defineConfig({
   passwordPolicy: { min: 8, max: 128 },
 
   // Your rate limiter must see each test client as another visitor. In the test environment, let
-  // it read the IP from a header that your production proxy always overwrites.
+  // it read the IP from a header that your production proxy always overwrites. See docs/INTEGRATION.md.
   // clientHeaders: (ip) => ({ 'x-forwarded-for': ip }),
 
   // No login endpoint, for example with server actions? Use loginWithForm('/login') from
   // './src/form-login.ts'.
+  // The host check covers baseURL only. If this calls a hosted provider such as Auth0, the attacks go
+  // there. Read docs/INTEGRATION.md first.
   login: (client, { email, password }) =>
     client.http.post('/api/login', { data: { email, password } }),
 
@@ -41,6 +43,9 @@ export default defineConfig({
 
   // List every page and endpoint that needs a login. `marker` is text only a signed-in user sees.
   protectedRoutes: [{ path: '/dashboard', marker: 'Your projects' }],
+
+  // Accept one failing case for now. The report prints the reason.
+  // waive: { 'MFA-04': 'Waiting for the fix in issue 123' },
 
   features: {
     // logout: (client) => client.http.post('/api/logout'),
