@@ -1,5 +1,8 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return;
+  if (!process.env.CLIENT_IP_HEADER) {
+    throw new Error('Set CLIENT_IP_HEADER to the header your proxy overwrites. See .env.example.');
+  }
   const [{ getMigrations }, { auth }, { db }] = await Promise.all([
     import('better-auth/db/migration'),
     import('./lib/auth'),

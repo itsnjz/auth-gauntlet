@@ -3,6 +3,8 @@ import { twoFactor } from 'better-auth/plugins';
 import { headers } from 'next/headers';
 import { db, sendMail } from './db';
 
+const clientIpHeader = process.env.CLIENT_IP_HEADER;
+
 export const auth = betterAuth({
   appName: 'Example',
   baseURL: process.env.BETTER_AUTH_URL ?? 'http://localhost:4300',
@@ -33,8 +35,9 @@ export const auth = betterAuth({
   plugins: [twoFactor()],
   advanced: {
     // The rate limiter believes this header, so it must be one your proxy always overwrites.
-    // A header that visitors can set themselves lets them get around the limit.
-    ipAddress: { ipAddressHeaders: [process.env.CLIENT_IP_HEADER ?? 'x-forwarded-for'] },
+    // A header that visitors can set themselves lets them get around the limit. There is no
+    // default: instrumentation.ts stops the server when CLIENT_IP_HEADER is missing.
+    ipAddress: { ipAddressHeaders: clientIpHeader ? [clientIpHeader] : [] },
   },
 });
 
