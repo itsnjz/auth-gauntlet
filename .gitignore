@@ -1,0 +1,11 @@
+node_modules/
+.next/
+test-results/
+gauntlet-report/
+launch/
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.tsbuildinfo
+next-env.d.ts

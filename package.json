@@ -1,0 +1,50 @@
+{
+  "name": "auth-gauntlet",
+  "version": "0.1.0",
+  "description": "One auth test suite for any web app. Nothing gets skipped silently, and every test has been seen to fail.",
+  "keywords": [
+    "authentication",
+    "authorization",
+    "security",
+    "testing",
+    "playwright",
+    "test-suite",
+    "owasp",
+    "ai-agents"
+  ],
+  "homepage": "https://github.com/itsnjz/auth-gauntlet",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/itsnjz/auth-gauntlet.git"
+  },
+  "bugs": "https://github.com/itsnjz/auth-gauntlet/issues",
+  "author": "itsnjz",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node scripts/run.ts gauntlet.config.ts",
+    "demo": "node scripts/run.ts demo/gauntlet.config.ts",
+    "example": "pnpm --dir examples/nextjs-better-auth install && pnpm --dir examples/nextjs-better-auth build && node scripts/run.ts examples/nextjs-better-auth/gauntlet.config.ts",
+    "prove": "node scripts/prove.ts",
+    "lock": "node scripts/lock.ts update",
+    "docs": "node scripts/docs.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "packageManager": "pnpm@12.30.1"
+}

@@ -1,0 +1,21 @@
+name: New attack
+description: An auth bug the suite does not look for yet
+labels: [enhancement]
+body:
+  - type: textarea
+    id: bug
+    attributes:
+      label: What is the bug?
+      description: Do not report unfixed holes in someone else's software here. Tell its maintainers.
+    validations:
+      required: true
+  - type: textarea
+    id: attack
+    attributes:
+      label: How would an attacker use it?
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to a write-up or CVE, if there is one

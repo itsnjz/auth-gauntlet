@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem in Auth Gauntlet
+    url: https://github.com/itsnjz/auth-gauntlet/security/advisories/new
+    about: Report it privately.

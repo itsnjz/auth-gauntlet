@@ -1,0 +1,9 @@
+node_modules
+pnpm-lock.yaml
+test-results
+gauntlet-report*
+gauntlet.lock.json
+docs
+launch
+examples/*/.next
+examples/*/next-env.d.ts
