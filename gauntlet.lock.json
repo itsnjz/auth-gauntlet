@@ -1,7 +1,7 @@
 {
   "playwright.config.ts": "f99f7c84c6da5df10ca968b5a02b70ecfe831b91f49d1c7af04091ef1d2cb997",
   "scripts/articles.ts": "034241f874adca8029361d572210a29149a9254afee9963313d65dcd0875d366",
-  "scripts/docs.ts": "d3050618697768fd311492b4ee33068f9aad8388729d68d51e8ca0f976470eaf",
+  "scripts/docs.ts": "076dafa8b46b818771bda98aba495053bd0131f405284ebd35c8dac5ea286244",
   "scripts/lock.ts": "f624cc45a9388d2fdfda82c0ba36e4708d432a7def4cf6be2d1be7005ead62d9",
   "scripts/prove.ts": "f8017b0a38104d68dbf04586ef7094531159a9ee7b53919a726e4e005c249844",
   "scripts/run.ts": "84e6e40e31a85a48f668a8abcda75a482fe3223c0d1f332a3ddff0c5c55f5afd",
