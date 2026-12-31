@@ -58,7 +58,8 @@ export default class GauntletReporter implements Reporter {
     const id = idOf(test);
     if (!isCaseId(id)) return;
     const outcome = outcomeOf(test, result);
-    this.#outcomes.set(id, outcome);
+    // `--retries` and `--repeat-each` run a case again. A later pass must not hide a failure.
+    if (this.#outcomes.get(id)?.kind !== 'failed') this.#outcomes.set(id, outcome);
     const mark = { passed: 'ok  ', failed: 'FAIL', missing: '????' };
     const label = outcome.kind in mark ? mark[outcome.kind as keyof typeof mark] : 'skip';
     console.log(`${label} ${id.padEnd(9)} ${catalog[id].title}`);
@@ -125,6 +126,8 @@ export default class GauntletReporter implements Reporter {
       );
       return { status: 'failed' };
     }
+    // Playwright passes a run whose only failures passed on retry. The report says they failed.
+    if (inKind('failed').length > 0) return { status: 'failed' };
     return { status: result.status };
   }
 
