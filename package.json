@@ -26,6 +26,7 @@
   },
   "scripts": {
     "test": "node scripts/run.ts gauntlet.config.ts",
+    "test:unit": "node --test src/*.test.ts",
     "demo": "node scripts/run.ts demo/gauntlet.config.ts",
     "example": "pnpm --dir examples/nextjs-better-auth install && pnpm --dir examples/nextjs-better-auth build && node scripts/run.ts examples/nextjs-better-auth/gauntlet.config.ts",
     "prove": "node scripts/prove.ts",
